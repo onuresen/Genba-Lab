@@ -1,6 +1,8 @@
 /**
- * Shared interchange contract for Genba Lab and Assembly Lab.
- * Keep this file byte-for-byte compatible across both repositories.
+ * Shared interchange contract for Assembly Intelligence, Assembly Lab and Genba Lab.
+ * Keep this file byte-for-byte identical in all three repositories.
+ * Each repository pins its SHA-256 in a test (contract guard). After a change,
+ * copy the file to the other two and update the pinned hash in all three.
  */
 export const PRODUCT_SYSTEM_SCHEMA = 'industrialized-product-system'
 export const PRODUCT_SYSTEM_VERSION = 1

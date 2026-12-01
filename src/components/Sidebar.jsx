@@ -61,7 +61,7 @@ export default function Sidebar({
       <button className="sidebar-close-btn" onClick={onClose} aria-label="Close">✕</button>
       <div className="sidebar-brand">
         <div className="sidebar-brand__text">
-          <span className="sidebar-brand__app">Genba Lab</span>
+          <span className="sidebar-brand__app" title="Test real buildings">Genba Lab</span>
           <span className="sidebar-brand__model" title={projectSettings.source?.fileName ?? ''}>{projectSettings.name}</span>
         </div>
         {/* Mouse clicks keep focus off these, so Space stays play / pause. */}

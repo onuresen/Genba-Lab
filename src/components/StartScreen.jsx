@@ -16,7 +16,7 @@ export default function StartScreen({ ifc, darkMode }) {
   return (
     <div id="root-container" className="empty-start" data-theme={darkMode ? 'dark' : 'light'}>
       <div className="empty-start-card">
-        <div className="empty-start-kicker">現場 · BIM simulation playground</div>
+        <div className="empty-start-kicker">現場 · Test real buildings</div>
         <h1>Genba Lab</h1>
         <p className="empty-start-lead">Real building models, real what-ifs.</p>
 

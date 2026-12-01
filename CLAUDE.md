@@ -49,7 +49,8 @@ No Tailwind. Styles live in `src/App.css` plus inline styles. Dark mode via `[da
 
 ### Group 0 product spine
 
-- `src/contracts/productSystem.js` is the versioned interchange envelope shared with Assembly Lab. Keep the two copies byte-for-byte compatible.
+- `src/contracts/productSystem.js` is the versioned interchange envelope shared with Assembly Lab and Assembly Intelligence. Keep the three copies byte-identical; `tests/contractGuard.test.mjs` pins the SHA-256. Genba Lab does not read the contract yet (the Assembly Lab → Genba Lab link is not built).
+- Role in the stack: Test — what happens to a real building. The start screen says "Test real buildings".
 - Genba Lab remains the real-model testing environment; it does not absorb the Assembly Lab authoring runtime.
 - The toolbar is workspace-led: Explore, Factory to Site, Test, and Review. Existing shortcuts continue to work across workspaces.
 - Secondary panels are loaded on first use with React lazy boundaries. See `docs/GROUP-0-FOUNDATION.md` for the performance budgets and loading policy.
