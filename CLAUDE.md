@@ -49,7 +49,7 @@ No Tailwind. Styles live in `src/App.css` plus inline styles. Dark mode via `[da
 
 ### Group 0 product spine
 
-- `src/contracts/productSystem.js` is the versioned interchange envelope shared with Assembly Lab and Assembly Intelligence. Keep the three copies byte-identical; `tests/contractGuard.test.mjs` pins the SHA-256. Genba Lab does not read the contract yet (the Assembly Lab → Genba Lab link is not built).
+- `src/contracts/productSystem.js` is the versioned interchange envelope shared with Assembly Lab and Assembly Intelligence. Keep the three copies byte-identical; `tests/sharedCode.test.mjs` pins its hash (see Shared code). Genba Lab does not read the contract yet (the Assembly Lab → Genba Lab link is not built).
 - Role in the stack: Test — what happens to a real building. The start screen says "Test real buildings".
 - Genba Lab remains the real-model testing environment; it does not absorb the Assembly Lab authoring runtime.
 - The toolbar is workspace-led: Explore, Factory to Site, Test, and Review. Existing shortcuts continue to work across workspaces.
@@ -380,6 +380,11 @@ Future
 12. WebXR walk-through.
 
 ---
+
+## Shared code with Assembly Lab
+
+These files are the same in Assembly Lab and Genba Lab, copied, not linked: `contracts/productSystem.js`, `utils/materialMetrics.js`, and the components `AIOptimiserPanel`, `DimensionLines`, `FireCompartments`, `GanttPanel`, `RenderDiagnostics`, `SupplyRiskPanel`, `ViewCube`.
+`tests/sharedCode.test.mjs` (also identical in both) pins each file's hash. To change one: change it in both apps, then update its hash in both copies of the test. Every other file is each app's own, even when the name is the same.
 
 ## Decision Log Convention
 When a non-obvious choice is made, record it (here under Key decisions, or in the commit body) with:
