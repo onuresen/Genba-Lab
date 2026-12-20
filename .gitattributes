@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# A test compares the sample byte for byte, so keep LF on Windows too.
+*.ifc text eol=lf

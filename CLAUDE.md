@@ -4,6 +4,14 @@
 > Load an IFC file; every element becomes a part that all simulations read.
 > Grew out of the project formerly named Kit-of-Parts, now [Assembly Lab](https://github.com/onuresen/Assembly-Lab) (commit `7ed9eab`). Block-kit features were removed; see Key decisions.
 
+## Work on `main`
+
+- Commit and push straight to `main`. No session branches, no pull requests.
+- This also holds for cloud sessions and worktrees that start on another branch. Push them with `git push origin HEAD:main`.
+- Before each push, run `git pull --rebase origin main`. If it conflicts, keep both sides' work. Never force-push.
+- Use a branch only when Onur asks for one. If a change looks risky, say so before you start.
+- A push to `main` updates the live site. Run `npm test` and `npm run build` first.
+
 ## Keeping This File Up to Date
 
 After every session that adds, removes, or significantly changes a feature, update this file:
