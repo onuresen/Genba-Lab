@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { useKit } from '../components/KitContext'
 import { importIfcFile } from './ifcImport'
+import { readProductFile } from './productFile'
 
 // Served from public/: written by scripts/make-sample-ifc.mjs.
 export const SAMPLE_URL = './samples/genba-sample-office.ifc'
@@ -8,9 +9,11 @@ const SAMPLE_NAME = 'genba-sample-office.ifc'
 
 // One import state for the start screen, the sidebar and drag-and-drop.
 // status: null | { busy, text, progress (0–1), error }
+// ways: a file that holds several ways to build the same thing, or null
 export function useIfcImport() {
   const { loadKitData } = useKit()
   const [status, setStatus] = useState(null)
+  const [ways, setWays] = useState(null)
   const busyRef = useRef(false)
 
   const run = useCallback(async (getFile, firstText) => {
@@ -19,12 +22,25 @@ export function useIfcImport() {
     setStatus({ busy: true, text: firstText, progress: 0 })
     try {
       const file = await getFile()
-      if (!/\.ifc$/i.test(file.name)) throw new Error('Please choose an .ifc file.')
+      if (/\.json$/i.test(file.name)) {
+        const opened = readProductFile(await file.text(), file.name)
+        if (opened.ways) {
+          setWays(opened.ways)
+          setStatus(null)
+        } else {
+          loadKitData(opened.kit)
+          setWays(null)
+          setStatus({ busy: false, text: `${opened.kit.parts.length} parts` })
+        }
+        return
+      }
+      if (!/\.ifc$/i.test(file.name)) throw new Error('please choose an .ifc or .json file.')
       setStatus({ busy: true, text: `Reading ${file.name}…`, progress: 0.05 })
       const { kit, summary } = await importIfcFile(file, (done, total) => {
         setStatus({ busy: true, text: `Building parts ${done} / ${total}`, progress: 0.1 + 0.85 * (done / Math.max(1, total)) })
       })
       loadKitData(kit)
+      setWays(null)
       const groupedNote = summary.grouped ? ' (grouped by storey + type)' : ''
       setStatus({ busy: false, text: `${summary.elements} elements → ${summary.parts} parts${groupedNote}` })
     } catch (err) {
@@ -45,5 +61,7 @@ export function useIfcImport() {
     return new File([await res.blob()], SAMPLE_NAME)
   }, 'Loading the sample building…'), [run])
 
-  return { status, importFile, importSample }
+  const closeWays = useCallback(() => setWays(null), [])
+
+  return { status, importFile, importSample, ways, closeWays }
 }

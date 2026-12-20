@@ -233,7 +233,7 @@ export default function Sidebar({
       {/* ── Model ── */}
       <div className="sidebar-model">
         <div className="sidebar-section-label">Model</div>
-        <IfcLoadButton ifc={ifc} label="Open another IFC" compact />
+        <IfcLoadButton ifc={ifc} label="Open another file" compact />
         <button className="sidebar-sample-btn" onClick={ifc.importSample} disabled={ifc.status?.busy}>
           <Building2 size={13} /> Load the sample building
         </button>

@@ -885,6 +885,8 @@
   font-size: 11px;
   color: #a3adb7;
 }
+.start-kinds { margin-top: 10px; font-size: 11px; line-height: 1.5; color: #7f8c8d; }
+[data-theme="dark"] .start-kinds { color: #a3adb7; }
 .start-features {
   display: flex;
   flex-wrap: wrap;

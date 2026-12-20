@@ -5,7 +5,7 @@ function hasFiles(e) {
   return [...(e.dataTransfer?.types ?? [])].includes('Files')
 }
 
-// Drop an .ifc file anywhere in the window to open it.
+// Drop a file anywhere in the window to open it.
 export default function DropOverlay({ onFile }) {
   const [active, setActive] = useState(false)
   const depth = useRef(0)
@@ -32,7 +32,7 @@ export default function DropOverlay({ onFile }) {
       e.preventDefault()
       depth.current = 0
       setActive(false)
-      const file = [...e.dataTransfer.files].find(f => /\.ifc$/i.test(f.name)) ?? e.dataTransfer.files[0]
+      const file = [...e.dataTransfer.files].find(f => /\.(ifc|json)$/i.test(f.name)) ?? e.dataTransfer.files[0]
       if (file) onFile(file)
     }
     window.addEventListener('dragenter', enter)
@@ -52,8 +52,8 @@ export default function DropOverlay({ onFile }) {
     <div className="drop-overlay">
       <div className="drop-overlay__card">
         <Upload size={28} />
-        <strong>Drop to open the model</strong>
-        <span>.ifc files only. Nothing is uploaded.</span>
+        <strong>Drop to open the file</strong>
+        <span>.ifc or .json files. Nothing is uploaded.</span>
       </div>
     </div>
   )

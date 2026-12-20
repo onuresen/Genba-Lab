@@ -30,6 +30,7 @@ const FirePanel = lazy(() => import('./components/FirePanel'))
 const RainPanel = lazy(() => import('./components/RainPanel'))
 const WindPanel = lazy(() => import('./components/WindPanel'))
 const ScenarioWorkbench = lazy(() => import('./components/ScenarioWorkbench'))
+const TwoWays = lazy(() => import('./components/TwoWays'))
 const ModelReadinessPanel = lazy(() => import('./components/ModelReadinessPanel'))
 
 // Build playback: 1× places the whole model in about 45 s, whatever its size.
@@ -549,6 +550,7 @@ export default function App() {
   // redo and the mode toggles never read stale state (Ctrl+Z used to do
   // nothing after a factory reorder).
   function onKey(e) {
+    if (ifc.ways) return // the comparison has its own keys
     const tag = e.target.tagName
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target.isContentEditable) return
     // Space / Enter on a focused button press that button, nothing else.
@@ -812,6 +814,15 @@ export default function App() {
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', color: 'white', background: '#2c3e50' }}>
         Loading…
       </div>
+    )
+  }
+
+  if (ifc.ways) {
+    return (
+      <>
+        <Suspense fallback={null}><TwoWays key={ifc.ways.id} doc={ifc.ways} darkMode={darkMode} onClose={ifc.closeWays} /></Suspense>
+        <DropOverlay onFile={ifc.importFile} />
+      </>
     )
   }
 

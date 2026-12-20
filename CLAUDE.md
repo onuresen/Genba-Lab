@@ -49,7 +49,7 @@ No Tailwind. Styles live in `src/App.css` plus inline styles. Dark mode via `[da
 
 ### Group 0 product spine
 
-- `src/contracts/productSystem.js` is the versioned interchange envelope shared with Assembly Lab and Assembly Intelligence. Keep the three copies byte-identical; `tests/sharedCode.test.mjs` pins its hash (see Shared code). Genba Lab does not read the contract yet (the Assembly Lab → Genba Lab link is not built).
+- `src/contracts/productSystem.js` is the versioned interchange envelope shared with Assembly Lab and Assembly Intelligence. Keep the three copies byte-identical; `tests/sharedCode.test.mjs` pins its hash (see Shared code). Genba Lab reads the contract through `productFile.js` (see Product files).
 - Role in the stack: Test — what happens to a real building. The start screen says "Test real buildings".
 - Genba Lab remains the real-model testing environment; it does not absorb the Assembly Lab authoring runtime.
 - The toolbar is workspace-led: Explore, Factory to Site, Test, and Review. Existing shortcuts continue to work across workspaces.
@@ -75,6 +75,15 @@ No Tailwind. Styles live in `src/App.css` plus inline styles. Dark mode via `[da
 - `scenarioComparison.js` compares numeric metrics and element IDs, returning newly affected, relieved, and unchanged elements.
 - Snapshots keep inputs, metrics, affected IDs, capture time, and the existing caveat. They are session-only and reset on model change.
 - Delta direction is not labelled good or bad: interpretation depends on the metric. See `docs/GROUP-3-SCENARIO-COMPARISON.md`.
+
+### Product files and two ways to build
+
+- `productFile.js` opens a `.json` in the shared contract. Two or more scenarios of kind `site-scenario-v1`: the file opens in `TwoWays.jsx`. Anything else: its parts become an ordinary model (a cylinder becomes the box around it; the variant chosen in the design comes first).
+- `waysToBuild.js` repeats the file's bay over floors × bays and works out crews, lifts and truck loads. Hours and weights come from the file. Every assumption of ours is in `ASSUMPTIONS` and is listed on screen.
+- A crew moves bay to bay, floor by floor. In a bay, a step starts when the step before it is finished.
+- `planUnits` cuts a kit into the number of units the file counts. A kit is called too big for a truck only when no cut we tried fits in that number.
+- `waysScene.js` is plain three.js: one canvas, two viewports, one camera, one clock. Every piece is an instanced box whose arrival time is an attribute, so moving the clock only changes a uniform. Pieces fly only while the clock runs; paused, the picture shows what is in place.
+- The file stays in the browser and is not saved. The repo holds no such file: tests use a made-up bay.
 
 ### Data model: the "kit"
 Every simulation reads one array of **parts**. IFC import builds it (`ifcToKit.js`).
@@ -205,9 +214,10 @@ Real models are 20–100 m, not the 5 m Assembly Lab sample kit. Never hard-code
 |---|---|
 | `Toolbar.jsx` | All toggles. |
 | `ScenarioWorkbench.jsx` | Shared question → inputs → run → evidence → alternative journey for physical investigations. |
+| `TwoWays.jsx`, `TwoWays.css` | Full-screen comparison of two ways to build the same building: 3D side by side, clock, people per day, results table, assumptions. Lazy. |
 | `ModelReadinessPanel.jsx` | IFC evidence coverage and investigation-readiness explanation. |
 | `Sidebar.jsx` | Presets, layers, factory summary, `IfcLoadButton`. |
-| `IfcLoadButton.jsx` | LOAD IFC + progress. Also on the empty start screen. |
+| `IfcLoadButton.jsx` | Open a file (`.ifc` or `.json`) + progress. Also on the empty start screen. |
 | `InfoPanel.jsx` | Selected part: IFC data, variants (incl. what-if), stats, connections, environment. |
 | `MetricsPanel.jsx` | Tabs: cost, carbon (per m² of estimated floor area, RIBA, CASBEE), BOM (CSV export), prefab, structural, supply, AI, schedule. BSL/JIS UI hides when the model has no such data. |
 | `AIOptimiserPanel.jsx` | Lowest-carbon variant per part that keeps the seismic grade. |
@@ -228,6 +238,9 @@ Real models are 20–100 m, not the 5 m Assembly Lab sample kit. Never hard-code
 | `ifcProperties.js` | Material table, rating parsers, `combineFacts`, `estimateSeismicGrade`, `whatIfVariants`. |
 | `ifcToKit.js` | Elements → kit. |
 | `ifcImport.js`, `../workers/ifcWorker.js` | Browser import pipeline. |
+| `productFile.js` | Reads a Product System file: two ways to build, or a plain kit as a model. Pure, tested. |
+| `waysToBuild.js` | Crews, lifts, truck loads and kit units for two ways to build. Pure, tested. |
+| `waysScene.js` | The 3D side of the comparison (see Product files). |
 | `ifcGeometryStore.js` | Mesh store (memory + IndexedDB `genba-lab-meshes`), `useIfcGeometry`, `getCachedGeometry` (non-hook read for simulations). |
 | `worldMesh.js` | `partWorldEntries`: world-space triangles of visible parts (assembled positions) for raycast simulations. |
 | `windLoad.js` | Wind engine: BSL `heightFactor`, `gustFactor`, `velocityPressure`, `windVector`, `computeWindLoad`, `windStreamlines`. Pure, tested. |
@@ -355,12 +368,23 @@ Real models are 20–100 m, not the 5 m Assembly Lab sample kit. Never hard-code
 - `Part` is `React.memo`; per-part handlers from App must be `useCallback`-stable.
 - Headless test note: in swiftshader, GSAP lag smoothing stretches 1 s camera tweens over many slow frames. Wait 20–30 s before screenshots.
 
+- **Decision:** Two ways to build run in their own lightweight view, not in the main scene.
+  - **Why:** Twelve bays hold about 14,000 boxes a side. The main scene makes one React component per part.
+  - **Alternative:** Instancing in the main scene. Deferred: every simulation reads single parts.
+  - **Revisit when:** a kit has to be placed in a real IFC building.
+  - **Confidence:** med
+- **Decision:** Safety, tolerance and rework are left out of the comparison and the screen says so.
+  - **Why:** There is no real data for them. A made-up number would look like a result.
+  - **Alternative:** Rough scores. Rejected.
+  - **Revisit when:** real site hours or defect records arrive.
+  - **Confidence:** high
+
 ---
 
 ## Backlog (Phase 3 ideas, not started)
 
 Build it
-1. Construction timeline scrubber (day-by-day build, crews, crane lifts).
+1. Construction timeline scrubber (day-by-day build, crews, crane lifts). Done for two ways to build; open for IFC models.
 2. ~~Time-lapse video recording~~ ✅ shipped as the build player's Video button.
 3. Site logistics (deliveries in sequence order, laydown areas, crane reach).
 

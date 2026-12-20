@@ -1,8 +1,8 @@
 import { FolderOpen } from 'lucide-react'
 
-// "Open IFC" button with progress / result line. Import state comes from
+// "Open a file" button with progress / result line. Import state comes from
 // useIfcImport (shared with the start screen and drag-and-drop).
-export default function IfcLoadButton({ ifc, label = 'Open IFC file', compact = false, showStatus = true }) {
+export default function IfcLoadButton({ ifc, label = 'Open a file', compact = false, showStatus = true }) {
   const { status, importFile } = ifc
   return (
     <>
@@ -11,7 +11,7 @@ export default function IfcLoadButton({ ifc, label = 'Open IFC file', compact = 
         {status?.busy ? 'Importing…' : label}
         <input
           type="file"
-          accept=".ifc"
+          accept=".ifc,.json"
           disabled={status?.busy}
           aria-label={label}
           onChange={e => { importFile(e.target.files[0]); e.target.value = '' }}

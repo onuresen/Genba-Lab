@@ -10,7 +10,7 @@ const FEATURES = [
   { icon: Factory, label: 'Factory' },
 ]
 
-// First screen: one click to a sample, or open / drop your own IFC.
+// First screen: one click to a sample, or open / drop your own file.
 export default function StartScreen({ ifc, darkMode }) {
   const busy = ifc.status?.busy
   return (
@@ -29,8 +29,10 @@ export default function StartScreen({ ifc, darkMode }) {
         </button>
 
         <div className="start-or">or use your own model</div>
-        <IfcLoadButton ifc={ifc} label="Open IFC file" showStatus={false} />
-        <div className="start-drop-hint"><Upload size={12} /> Drop an .ifc file anywhere</div>
+        <IfcLoadButton ifc={ifc} label="Open a file" showStatus={false} />
+        <div className="start-drop-hint"><Upload size={12} /> Drop a file anywhere</div>
+
+        <p className="start-kinds"><b>.ifc</b> tests one building. <b>.json</b> opens a kit, or compares two ways to build.</p>
 
         {ifc.status && <ImportStatus status={ifc.status} />}
 

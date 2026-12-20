@@ -24,12 +24,12 @@ function normalizeParts(parts) {
   }));
 }
 
-// The last imported IFC model, read once at startup. Anything else (e.g. an
+// The last opened model, read once at startup. Anything else (e.g. an
 // old block kit from before the fork dropped sample kits) is ignored.
 function restoreSavedModel() {
   try {
     const data = JSON.parse(localStorage.getItem('genba-lab-model') ?? 'null');
-    if (data?.projectSettings?.source?.type === 'ifc' && data.parts?.length) {
+    if (['ifc', 'product-system'].includes(data?.projectSettings?.source?.type) && data.parts?.length) {
       return {
         parts: normalizeParts(data.parts),
         presets: data.presets || [],
@@ -112,7 +112,7 @@ export function KitProvider({ children }) {
     }
   }, [parts, presets, projectSettings]);
 
-  // Load an in-memory kit (used by IFC import).
+  // Load an in-memory kit (used by file import).
   const loadKitData = (data) => {
     setPartsNoHistory(normalizeParts(data.parts))
     setPresets(data.presets || [])
