@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Play, Pause, SkipBack, Minus, Plus, Maximize } from 'lucide-react'
 import { ASSUMPTIONS, bayPlan, buildingPlan, peoplePerDay, siteScenarios, stateAt } from '../utils/waysToBuild'
 import { createWaysScene, pieceRows } from '../utils/waysScene'
+import { firstPair } from '../utils/receiveProduct'
 import './TwoWays.css'
 
 const PLAY_SECONDS = 45 // the slower way plays in this time at 1×
@@ -95,9 +96,9 @@ function PeopleChart({ plans, time, end, onSeek }) {
   )
 }
 
-export default function TwoWays({ doc, darkMode, onClose }) {
+export default function TwoWays({ doc, pick: asked, darkMode, onClose }) {
   const ways = useMemo(() => siteScenarios(doc), [doc])
-  const [picked, setPicked] = useState([ways[0].id, ways[ways.length - 1].id])
+  const [picked, setPicked] = useState(() => firstPair(ways.map(w => w.id), asked))
   const [floors, setFloors] = useState(3)
   const [bays, setBays] = useState(4)
   const [crews, setCrews] = useState(1)

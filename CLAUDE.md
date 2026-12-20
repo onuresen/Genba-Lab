@@ -79,6 +79,7 @@ No Tailwind. Styles live in `src/App.css` plus inline styles. Dark mode via `[da
 ### Product files and two ways to build
 
 - `productFile.js` opens a `.json` in the shared contract. Two or more scenarios of kind `site-scenario-v1`: the file opens in `TwoWays.jsx`. Anything else: its parts become an ordinary model (a cylinder becomes the box around it; the variant chosen in the design comes first).
+- `receiveProduct.js`: a tool that opens Genba Lab in a new tab can hand its product over by message, without a file. Genba Lab posts `genba-lab:ready` to its opener; the opener answers with `{ type: 'product-system', text, pick }`. Only the opener is heard, once, and the text goes through `productFile.js` like any file. `pick` is the pair of ways to show first.
 - `waysToBuild.js` repeats the file's bay over floors × bays and works out crews, lifts and truck loads. Hours and weights come from the file. Every assumption of ours is in `ASSUMPTIONS` and is listed on screen.
 - A crew moves bay to bay, floor by floor. In a bay, a step starts when the step before it is finished.
 - `planUnits` cuts a kit into the number of units the file counts. A kit is called too big for a truck only when no cut we tried fits in that number.
@@ -239,6 +240,7 @@ Real models are 20–100 m, not the 5 m Assembly Lab sample kit. Never hard-code
 | `ifcToKit.js` | Elements → kit. |
 | `ifcImport.js`, `../workers/ifcWorker.js` | Browser import pipeline. |
 | `productFile.js` | Reads a Product System file: two ways to build, or a plain kit as a model. Pure, tested. |
+| `receiveProduct.js` | Takes a product from the tab that opened this one. Pure, tested. |
 | `waysToBuild.js` | Crews, lifts, truck loads and kit units for two ways to build. Pure, tested. |
 | `waysScene.js` | The 3D side of the comparison (see Product files). |
 | `ifcGeometryStore.js` | Mesh store (memory + IndexedDB `genba-lab-meshes`), `useIfcGeometry`, `getCachedGeometry` (non-hook read for simulations). |

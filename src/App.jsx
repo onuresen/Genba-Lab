@@ -820,7 +820,7 @@ export default function App() {
   if (ifc.ways) {
     return (
       <>
-        <Suspense fallback={null}><TwoWays key={ifc.ways.id} doc={ifc.ways} darkMode={darkMode} onClose={ifc.closeWays} /></Suspense>
+        <Suspense fallback={null}><TwoWays key={ifc.ways.doc.id} doc={ifc.ways.doc} pick={ifc.ways.pick} darkMode={darkMode} onClose={ifc.closeWays} /></Suspense>
         <DropOverlay onFile={ifc.importFile} />
       </>
     )
