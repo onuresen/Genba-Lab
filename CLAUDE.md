@@ -94,6 +94,17 @@ No Tailwind. Styles live in `src/App.css` plus inline styles. Dark mode via `[da
 - `waysScene.js` is plain three.js: one canvas, two viewports, one camera, one clock. Every piece is an instanced box whose arrival time is an attribute, so moving the clock only changes a uniform. Pieces fly only while the clock runs; paused, the picture shows what is in place.
 - The file stays in the browser and is not saved. The repo holds no such file: tests use a made-up bay.
 
+### A kit placed inside the model
+
+- `useKitPlacement.js` holds one placed kit: `{ kit, placement: { pos, rot } }`. Position is the middle of the kit's footprint at its lowest point. Metres, y up, turn in degrees about y.
+- It is a guest. `parts[]` does not change, so simulations, metrics and the build sequence do not include the kit. The panel says so.
+- `kitPlacement.js` (pure, tested): read the file, levels (top of the lowest slab per storey), the placement matrix, possible overlaps, save and restore.
+- Overlaps: kit parts are boxes shrunk 5 mm a side; model parts use their mesh (three-mesh-bvh), or the box around them when no mesh is loaded. Visible parts only. Wording stays "possible overlaps to check", never pass or fail.
+- `insideMesh` counts faces with a sign, not odd/even: one IFC part can hold several touching solids.
+- Saved in localStorage `genba-lab-placed-kit` with the IFC digest. One kit, the last one placed. Opening the same IFC again brings it back.
+- Contract gaps in Product System v1, worked around here: no unit field and no up-axis field (metres and y up are assumed; over 100 m shows a warning), and no anchor point or host level.
+- Opening a `.json` anywhere else (start screen, sidebar, drop, message from another tool) still replaces the model.
+
 ### Data model: the "kit"
 Every simulation reads one array of **parts**. IFC import builds it (`ifcToKit.js`).
 
@@ -158,6 +169,7 @@ Every simulation reads one array of **parts**. IFC import builds it (`ifcToKit.j
 | `showFloorPlan` | Floor plan modal |
 | `scenarioFocus` | Which active physical investigation the shared workbench explains |
 | `showReadiness` | Model Readiness panel open |
+| `showPlaceKit`, `place` (`useKitPlacement`) | Place a kit panel; the placed kit, picking, levels, overlaps |
 | `scenarioComparisons` | Session-only Baseline/Alternative captures keyed by scenario type |
 
 **3. Component-level** — hover, refs, panel tabs.
@@ -216,6 +228,7 @@ Real models are 20–100 m, not the 5 m Assembly Lab sample kit. Never hard-code
 | `QuakePlayback.jsx` | Replays the computed response: writes floor displacements (× sway scale) into the shader uniforms each frame. Off under reduced motion. |
 | `ThermalOverlay.jsx` | Thermal bridge nodes at connections. |
 | `ViewCube.jsx` | Navigation cube. |
+| `PlacedKit.jsx` | The placed kit (one instanced mesh, overlapping pieces in orange) and `PointPicker` (next click gives a point). |
 | `RenderDiagnostics.jsx` | `?perf` render-loop diagnostics. |
 
 ### Panels
@@ -225,6 +238,7 @@ Real models are 20–100 m, not the 5 m Assembly Lab sample kit. Never hard-code
 | `ScenarioWorkbench.jsx` | Shared question → inputs → run → evidence → alternative journey for physical investigations. |
 | `TwoWays.jsx`, `TwoWays.css` | Full-screen comparison of two ways to build the same building: 3D side by side, clock, people per day, results table, assumptions. Lazy. |
 | `ModelReadinessPanel.jsx` | IFC evidence coverage and investigation-readiness explanation. |
+| `KitPlacementPanel.jsx` | Open, pick a point, level, move, turn, remove; possible overlaps. Lazy. |
 | `Sidebar.jsx` | Presets, layers, factory summary, `IfcLoadButton`. |
 | `IfcLoadButton.jsx` | Open a file (`.ifc` or `.json`) + progress. Also on the empty start screen. |
 | `InfoPanel.jsx` | Selected part: IFC data, variants (incl. what-if), stats, connections, environment. |
@@ -248,6 +262,7 @@ Real models are 20–100 m, not the 5 m Assembly Lab sample kit. Never hard-code
 | `ifcToKit.js` | Elements → kit. |
 | `ifcImport.js`, `../workers/ifcWorker.js` | Browser import pipeline. |
 | `productFile.js` | Reads a Product System file: two ways to build, or a plain kit as a model. Pure, tested. |
+| `kitPlacement.js`, `useKitPlacement.js` | Place a kit inside the model (see above). Maths pure and tested; the hook holds state and saving. |
 | `receiveProduct.js` | Takes a product from the tab that opened this one. Pure, tested. |
 | `waysToBuild.js` | Crews, lifts, truck loads and kit units for two ways to build. Pure, tested. |
 | `waysScene.js` | The 3D side of the comparison (see Product files). |
@@ -378,6 +393,12 @@ Real models are 20–100 m, not the 5 m Assembly Lab sample kit. Never hard-code
 - `Part` is `React.memo`; per-part handlers from App must be `useCallback`-stable.
 - Headless test note: in swiftshader, GSAP lag smoothing stretches 1 s camera tweens over many slow frames. Wait 20–30 s before screenshots.
 
+- **Decision:** A placed kit stays outside `parts[]`.
+  - **Why:** The model stays exactly as imported, removing the kit is safe, and 1,000 kit pieces draw as one mesh.
+  - **Alternative:** Merge kit parts into the model. Rejected for now: ids can clash, and every simulation would change without the user asking.
+  - **Revisit when:** a crane lift or build sequence has to include the kit.
+  - **Confidence:** med
+  - **Prediction:** the next request is for the crane or the build sequence to include the kit.
 - **Decision:** Two ways to build run in their own lightweight view, not in the main scene.
   - **Why:** Twelve bays hold about 14,000 boxes a side. The main scene makes one React component per part.
   - **Alternative:** Instancing in the main scene. Deferred: every simulation reads single parts.

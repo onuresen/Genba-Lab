@@ -4,6 +4,7 @@ import { OrbitControls, PerspectiveCamera, Environment, Lightformer, Sky, Clouds
 import { gsap } from 'gsap'
 import * as THREE from 'three'
 import Part from './Part'
+import { PlacedKit, PointPicker } from './PlacedKit'
 import DimensionLines from './DimensionLines'
 import Connection from './Connection'
 import Crane from './Crane'
@@ -331,8 +332,10 @@ export default function Scene({
   darkMode,
   recording,
   focus,
+  place,
 }) {
   const controlsRef = useRef()
+  const partsRef = useRef()
   // A drag, zoom or click on the model stops a camera flight where it is.
   const onControlsStart = () => {
     const controls = controlsRef.current
@@ -430,6 +433,7 @@ export default function Scene({
       )}
 
       {/* ── Parts ────────────────────────────────────────── */}
+      <group ref={partsRef}>
       {!factoryMode && parts && parts.map((part) => {
         const variantIdx = selectedVariants[part.id] ?? 0
         const activeVariant = part.variants[variantIdx]
@@ -461,6 +465,11 @@ export default function Scene({
           />
         )
       })}
+      </group>
+
+      {/* ── Kit placed inside the model ─────────────────── */}
+      {!factoryMode && place?.kit && <PlacedKit kit={place.kit} placement={place.placement} overlapping={place.overlaps?.kitParts} />}
+      {!factoryMode && place?.picking && <PointPicker targetsRef={partsRef} cutY={sectionCutActive ? sectionCutY : null} onPick={place.pick} />}
 
       {/* ── Connection indicators (deduplicated) ────────── */}
       {!factoryMode && showConnections && parts && (() => {

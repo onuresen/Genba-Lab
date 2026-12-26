@@ -203,6 +203,7 @@ function Part({
     <mesh
       ref={meshRef}
       position={data.pos}
+      userData={{ home: data.pos }}
       visible={finalVisible}
       onClick={handleClick}
       onDoubleClick={handleDoubleClick}

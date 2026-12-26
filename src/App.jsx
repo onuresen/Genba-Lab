@@ -10,6 +10,7 @@ import StartScreen from './components/StartScreen'
 import DropOverlay from './components/DropOverlay'
 import { useKit } from './components/KitContext'
 import { useIfcImport } from './utils/useIfcImport'
+import { useKitPlacement } from './utils/useKitPlacement'
 import { computeCraneLayout, partBounds } from './utils/craneLayout'
 import { estimateFloorArea } from './utils/modelMetrics'
 import { windAt } from './utils/windLoad'
@@ -30,6 +31,7 @@ const FirePanel = lazy(() => import('./components/FirePanel'))
 const RainPanel = lazy(() => import('./components/RainPanel'))
 const WindPanel = lazy(() => import('./components/WindPanel'))
 const ScenarioWorkbench = lazy(() => import('./components/ScenarioWorkbench'))
+const KitPlacementPanel = lazy(() => import('./components/KitPlacementPanel'))
 const TwoWays = lazy(() => import('./components/TwoWays'))
 const ModelReadinessPanel = lazy(() => import('./components/ModelReadinessPanel'))
 
@@ -60,6 +62,10 @@ export default function App() {
     setSelected(null)
     setActivePreset(null)
   }
+
+  // A kit placed inside the model. The file's digest keeps its place when the same IFC is opened again.
+  const place = useKitPlacement(parts, visible, projectSettings?.source?.contentDigest ?? modelKey)
+  const [showPlaceKit, setShowPlaceKit] = useState(false)
 
   const [sequenceMode, setSequenceMode] = useState(false)
   const [sequenceStep, setSequenceStep] = useState(0)
@@ -309,6 +315,30 @@ export default function App() {
   const handleFramePart = useCallback(({ pos, size, pad = 1 }) => {
     setCameraCmd({ type: 'frame', pos, size, pad, ts: Date.now() })
   }, [])
+
+  // Picking needs the model as built: not pulled apart, not half built.
+  function startPicking() {
+    setExploded(false)
+    if (sequenceMode) toggleSequenceMode()
+    place.setPicking(true)
+  }
+
+  async function openKit(file) {
+    if (await place.open(file)) startPicking()
+  }
+
+  if (place.picking && (exploded || sequenceMode)) place.setPicking(false)
+
+  function togglePlaceKit() {
+    place.setPicking(false)
+    setShowPlaceKit(v => !v)
+  }
+
+  function showKit() {
+    const { kit, placement } = place
+    const wide = Math.hypot(kit.size[0], kit.size[2])
+    handleFramePart({ pos: [placement.pos[0], placement.pos[1] + kit.size[1] / 2, placement.pos[2]], size: [wide, kit.size[1], wide], pad: 1.8 })
+  }
 
   // With the wind sim on, the crane reads the sim's speed at jib height.
   const craneJibY = useMemo(() => (parts?.length ? computeCraneLayout(parts).jibY : 0), [parts])
@@ -562,6 +592,7 @@ export default function App() {
     if (e.key === '?') { setShowShortcuts(s => !s); return }
     if (e.key === 'Escape') {
       if (showShortcuts) setShowShortcuts(false)
+      else if (place.picking) place.setPicking(false)
       else if (showFloorPlan) setShowFloorPlan(false)
       else if (showReadiness) setShowReadiness(false)
       else if (selected) clearSelection()
@@ -592,6 +623,7 @@ export default function App() {
       case 'i': if (inModel) handleToggleFireMode(); break
       case 't': if (inModel) setShowThermal(v => !v); break
       case 'a': if (inModel) setShowAcoustic(v => !v); break
+      case 'k': if (inModel) togglePlaceKit(); break
       case 'p': if (inModel) setShowFloorPlan(v => !v); break
       case '1': handleCameraPreset('front'); break
       case '2': handleCameraPreset('top'); break
@@ -853,6 +885,8 @@ export default function App() {
         onToggleReadiness={() => setShowReadiness(v => !v)}
         factoryMode={factoryMode}
         onToggleFactoryMode={toggleFactoryMode}
+        showPlaceKit={showPlaceKit}
+        onTogglePlaceKit={togglePlaceKit}
         sequenceMode={sequenceMode}
         onToggleSequence={toggleSequenceMode}
         onUndo={undo}
@@ -955,6 +989,7 @@ export default function App() {
         focus={focus}
         darkMode={darkMode}
         recording={recording}
+        place={place}
         onRendererReady={gl => { rendererRef.current = gl }}
         cinematicMode={cinematicMode}
         onCinematicEnd={() => setCinematicMode(false)}
@@ -1018,6 +1053,9 @@ export default function App() {
         {activeScenarios.length > 0 && (
           <ScenarioWorkbench scenarios={activeScenarios} activeId={scenarioFocus} onSelect={setScenarioFocus}
             records={scenarioComparisons} onCapture={captureScenario} onClear={clearScenarioComparison} />
+        )}
+        {showPlaceKit && !factoryMode && (
+          <KitPlacementPanel place={place} onOpen={openKit} onPickStart={startPicking} onShowKit={showKit} onSelectPart={selectPartById} onClose={togglePlaceKit} />
         )}
         {showCrane && (
           <CranePanel

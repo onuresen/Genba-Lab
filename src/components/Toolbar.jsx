@@ -4,7 +4,7 @@ import {
   Ruler, Link2, BarChart3, Undo2, Redo2, Layers, Zap,
   Clapperboard, Activity, Wind, LayoutTemplate,
   Droplets, Menu, X, Flame, Shield, Thermometer, Volume2, Factory, HardHat,
-  ListChecks,
+  ListChecks, PackagePlus,
 } from 'lucide-react'
 import ShareButton from './ShareButton'
 
@@ -63,6 +63,7 @@ export default function Toolbar({
   showConnections, onToggleConnections,
   showMetrics, onToggleMetrics,
   factoryMode, onToggleFactoryMode,
+  showPlaceKit, onTogglePlaceKit,
   sequenceMode, onToggleSequence,
   onUndo, onRedo, canUndo, canRedo,
   showCrane, onToggleCrane,
@@ -121,6 +122,7 @@ export default function Toolbar({
           <ToolButton {...t} icon={Layers} label="Build sequence" hint="Watch the model go up, part by part" keyName="B" active={sequenceMode} onClick={onToggleSequence} disabled={factoryMode} />
           <ToolButton {...t} icon={HardHat} label="Tower crane" hint="Crane sized to the model, lift checks" keyName="C" active={showCrane} onClick={onToggleCrane} disabled={factoryMode} />
           <ToolButton {...t} icon={Factory} label="Factory layout" hint="Parts by production bay" keyName="F" active={factoryMode} onClick={onToggleFactoryMode} disabled={sequenceMode} />
+          <ToolButton {...t} icon={PackagePlus} label="Place a kit" hint="Put a product file inside this model" keyName="K" active={showPlaceKit} onClick={onTogglePlaceKit} disabled={factoryMode} />
         </Group>
 
         <div className="toolbar-sep" />

@@ -21,6 +21,7 @@ Load an IFC file. Each element becomes a part you can test.
 - **Scenario comparison.** Capture baseline and alternative runs, compare metrics, and trace which model elements changed.
 - **Two ways to build.** Open a product file with more than one way to build the same bay. Watch both on one clock. Compare days, hours, lifts and truck loads.
 - **Kits.** Open a product file from [Assembly Lab](https://github.com/onuresen/Assembly-Lab) as a model.
+- **Place a kit.** Put a product file inside the open IFC model. Pick a point or a level, move it, turn it, and see possible overlaps to check.
 - **Tower crane.** Sized and placed from the model. Lift checks per part. Lift path planner. Cab view.
 - **Earthquake.** Storeys from IFC sway in a real time history. Drift, floor shaking and damage per storey. 震度 presets, 耐震 / 制振 / 免震.
 - **Fire.** Spread by fire rating. Fire compartments per storey.

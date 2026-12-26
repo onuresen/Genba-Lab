@@ -1141,6 +1141,33 @@
 [data-theme="dark"] .rain-bar__track { background: #334155; }
 [data-theme="dark"] .rain-presets button { background: #0c4a6e; border-color: #075985; color: #e0f2fe; }
 
+/* ─── Place a kit ────────────────────────────────────── */
+.place-panel { width: 290px; max-height: 75vh; overflow: auto; }
+canvas.picking-point { cursor: crosshair; }
+.place-panel__head { padding: 10px 14px; }
+.place-panel__head button { display: grid; place-items: center; padding: 3px; border: none; background: none; color: #64748b; cursor: pointer; }
+.place-panel__title { font-weight: 700; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #0f766e; }
+.place-panel__section { padding: 10px 14px; }
+.place-panel__section .tool-btn { position: relative; width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.place-panel__name { margin-top: 8px; font-size: 12px; font-weight: 700; color: #0f172a; overflow-wrap: anywhere; }
+.place-panel__row { display: flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 11px; color: #334155; }
+.place-panel__row > span { flex: 0 0 72px; }
+.place-panel__row input, .place-panel__row select {
+  flex: 1; min-width: 0; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 5px; background: #fff; color: #0f172a; font: inherit;
+}
+.place-panel__row button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 26px; min-height: 26px; padding: 3px 7px;
+  border: 1px solid #cbd5e1; border-radius: 5px; background: #f8fafc; color: #334155; font: inherit; cursor: pointer;
+}
+.place-panel__row button.active { background: #0f766e; border-color: #0f766e; color: #fff; }
+.place-panel__overlap strong { color: #b45309; }
+[data-theme="dark"] .place-panel__title { color: #5eead4; }
+[data-theme="dark"] .place-panel__name { color: #e2e8f0; }
+[data-theme="dark"] .place-panel__row { color: #cbd5e1; }
+[data-theme="dark"] .place-panel__row input, [data-theme="dark"] .place-panel__row select,
+[data-theme="dark"] .place-panel__row button:not(.active) { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+[data-theme="dark"] .place-panel__overlap strong { color: #fbbf24; }
+
 /* ─── IFC data (InfoPanel) ────────────────────────────── */
 .ifc-data { margin: 0; }
 .ifc-data-row {

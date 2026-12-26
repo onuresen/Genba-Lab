@@ -12,7 +12,8 @@ const cache = new Map()      // key → BufferGeometry | null (null = known miss
 const pending = new Set()
 const listeners = new Set()
 
-function notify() { listeners.forEach(fn => fn()) }
+let version = 0
+function notify() { version++; listeners.forEach(fn => fn()) }
 
 function openDb() {
   return new Promise((resolve, reject) => {
@@ -129,4 +130,9 @@ export function useIfcGeometry(key) {
 // Non-hook read for simulations: the mesh if it is already loaded, else null.
 export function getCachedGeometry(key) {
   return key ? cache.get(key) ?? null : null
+}
+
+// Changes when meshes arrive, so a result made from the boxes can be worked out again.
+export function useIfcMeshVersion() {
+  return useSyncExternalStore(subscribe, () => version)
 }

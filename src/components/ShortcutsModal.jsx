@@ -7,6 +7,7 @@ const GROUPS = [
       { key: 'D', desc: 'Dimensions' },
       { key: 'L', desc: 'Connection lines' },
       { key: 'P', desc: 'Floor plan' },
+      { key: 'K', desc: 'Place a kit' },
       { key: 'E', desc: 'Explode / assemble' },
       { key: '1 2 3 0', desc: 'Front, top, right, home view' },
     ],
